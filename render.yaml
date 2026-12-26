@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: ai-world
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: AI_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: AI_MODEL
+        value: llama-3.3-70b-versatile
+      - key: AI_API_KEY
+        sync: false
+      - key: IMAGE_BASE_URL
+        sync: false
+      - key: IMAGE_MODEL
+        sync: false

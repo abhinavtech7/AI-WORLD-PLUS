@@ -1,0 +1,21 @@
+
+const express=require("express"),path=require("path");
+const app=express();app.use(express.json({limit:"10mb"}));app.use(express.static(path.join(__dirname,"public")));
+const base=(process.env.AI_BASE_URL||"https://api.groq.com/openai/v1").replace(/\/$/,"");
+const key=process.env.AI_API_KEY||"",model=process.env.AI_MODEL||"llama-3.3-70b-versatile";
+app.get("/api/health",(_,r)=>r.json({status:"ok",app:"AI WORLD",chatConfigured:!!key,model}));
+app.post("/api/chat",async(q,r)=>{try{if(!key)return r.status(503).json({error:"AI_API_KEY is not configured on the server."});
+const {messages=[],mode="General",language="Auto"}=q.body||{};
+const up=await fetch(base+"/chat/completions",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model,stream:true,messages:[{role:"system",content:`You are AI WORLD. Mode: ${mode}. Reply in ${language==="Auto"?"the user's language":language}. Be accurate and helpful.`},...messages]})});
+if(!up.ok)return r.status(up.status).json({error:(await up.text()).slice(0,500)});
+r.setHeader("Content-Type","text/event-stream");r.setHeader("Cache-Control","no-cache");const reader=up.body.getReader(),dec=new TextDecoder();
+while(true){const x=await reader.read();if(x.done)break;r.write(dec.decode(x.value));}r.end();
+}catch(e){if(!r.headersSent)r.status(500).json({error:e.message});else r.end();}});
+app.post("/api/image",async(q,r)=>{try{if(!key)return r.status(503).json({error:"AI_API_KEY is not configured."});
+const b=(process.env.IMAGE_BASE_URL||base).replace(/\/$/,""),m=process.env.IMAGE_MODEL||"";
+if(!m)return r.status(503).json({error:"Set IMAGE_MODEL and IMAGE_BASE_URL for a compatible image provider."});
+const up=await fetch(b+"/images/generations",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model:m,prompt:q.body.prompt,n:1,size:"1024x1024"})});
+const d=await up.json();if(!up.ok)return r.status(up.status).json({error:d.error?.message||"Image provider error"});r.json(d);
+}catch(e){r.status(500).json({error:e.message});}});
+app.get("*",(_,r)=>r.sendFile(path.join(__dirname,"public","index.html")));
+app.listen(process.env.PORT||3000,()=>console.log("AI WORLD running"));
