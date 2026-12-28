@@ -1,5 +1,5 @@
 
-const API = "http://localhost:5000";
+const API = "https://ai-world-plus-backend.onrender.com";
 
 const IMAGE_API =
   "https://fancy-haze-f676.abhinavpatelpatel32.workers.dev/";
