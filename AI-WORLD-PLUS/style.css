@@ -1378,3 +1378,103 @@ body {
   border-radius: 15px;
   color: #a9bad8;
 }
+
+/* NEW ADDITION: AI WORLD FOUNDER SECTION */
+
+.founder-section {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto 100px;
+  padding: 55px;
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  align-items: center;
+  gap: 65px;
+  background: linear-gradient(135deg, #0b1932, #10112b);
+  border: 1px solid rgba(75, 155, 255, 0.25);
+  border-radius: 28px;
+  box-shadow: 0 0 45px rgba(0, 130, 255, 0.12);
+}
+
+.founder-image-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 350px;
+  margin: auto;
+}
+
+.founder-image-wrap img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 22px;
+  border: 1px solid #398cff;
+  box-shadow: 0 0 35px #087bff44;
+}
+
+.founder-glow {
+  position: absolute;
+  inset: 15%;
+  background: #087bff;
+  filter: blur(75px);
+  opacity: 0.3;
+}
+
+.founder-content h2 {
+  margin: 18px 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(34px, 4vw, 52px);
+  line-height: 1.15;
+  color: white;
+}
+
+.founder-content h2 span {
+  display: block;
+  color: #55c5ff;
+}
+
+.founder-content h3 {
+  margin-top: 28px;
+  color: white;
+  font-size: 27px;
+}
+
+.founder-role {
+  margin: 7px 0 20px;
+  color: #55c5ff;
+  font-weight: 600;
+}
+
+.founder-description {
+  max-width: 520px;
+  color: #a9bad8;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.founder-tag {
+  margin-top: 25px;
+  color: #68caff;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+@media (max-width: 650px) {
+  .founder-section {
+    width: calc(100% - 36px);
+    padding: 30px 22px;
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .founder-image-wrap {
+    max-width: 260px;
+  }
+
+  .founder-content {
+    text-align: center;
+  }
+}

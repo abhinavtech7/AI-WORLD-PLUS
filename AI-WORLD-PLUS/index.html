@@ -32,6 +32,7 @@ AI<span>WORLD</span>
 <a href="#tools">Discover</a>
 <a href="#studio">Studio</a>
 <a href="#about">About</a>
+<a href="#founder">Founder</a>
 </nav>
 
 <a class="nav-button" href="#tools">
@@ -332,6 +333,54 @@ Explore the toolkit <b>→</b>
 
 </section>
 
+<!-- NEW: FOUNDER SECTION -->
+
+<section class="founder-section" id="founder">
+
+<div class="founder-image-wrap">
+
+<img
+src="assets/founder.png"
+alt="Abhinav - Founder of AI WORLD"
+>
+
+</div>
+
+<div class="founder-content">
+
+<div class="eyebrow">
+<i></i>
+MEET THE CREATOR
+</div>
+
+<h2>
+The Vision Behind
+<span>AI WORLD.</span>
+</h2>
+
+<h3>Abhinav</h3>
+
+<p class="founder-role">
+Founder &amp; Creator of AI WORLD
+</p>
+
+<p class="founder-description">
+I am Abhinav, the founder and creator of AI WORLD.
+My vision is to bring powerful AI tools together
+in one creative space and make AI exploration
+easier for everyone.
+</p>
+
+<div class="founder-tag">
+✦ IMAGINE · CREATE · INNOVATE
+</div>
+
+</div>
+
+</section>
+
+<!-- END FOUNDER SECTION -->
+
 </main>
 
 <!-- FOOTER -->
@@ -352,53 +401,68 @@ AI<span>WORLD</span>
 </footer>
 
 <script src="script.js"></script>
+
+<!-- EXISTING AI IMAGE GENERATOR -->
+
 <section id="ai-image-generator" class="image-generator">
-  <h2>✨ AI Image Generator</h2>
-  <p>Create amazing images with AI</p>
 
-  <textarea id="imagePrompt"
-    placeholder="Describe the image you want to create..."></textarea>
+<h2>✨ AI Image Generator</h2>
 
-  <button onclick="generateAIImage()">
-    Generate Image ✨
-  </button>
+<p>Create amazing images with AI</p>
 
-  <div id="imageResult">
-    Your AI image will appear here.
-  </div>
+<textarea id="imagePrompt"
+placeholder="Describe the image you want to create..."></textarea>
+
+<button onclick="generateAIImage()">
+Generate Image ✨
+</button>
+
+<div id="imageResult">
+Your AI image will appear here.
+</div>
+
 </section>
 
+<!-- EXISTING VIDEO STUDIO -->
+
 <section id="video-studio" class="image-generator">
-  <h2>🎬 AI WORLD VIDEO STUDIO</h2>
-  <p>Create cinematic video storyboards with AI</p>
 
-  <textarea id="videoPrompt"
-    placeholder="Describe your video story..."></textarea>
+<h2>🎬 AI WORLD VIDEO STUDIO</h2>
 
-  <div class="video-options">
-    <label for="videoStyle">Video Style</label>
-    <select id="videoStyle">
-      <option value="Cinematic 3D">Cinematic 3D</option>
-      <option value="Ultra Realistic">Ultra Realistic</option>
-      <option value="Anime">Anime</option>
-      <option value="Fantasy">Fantasy</option>
-    </select>
+<p>Create cinematic video storyboards with AI</p>
 
-    <label for="videoRatio">Aspect Ratio</label>
-    <select id="videoRatio">
-      <option value="9:16 vertical">9:16 Shorts</option>
-      <option value="16:9 landscape">16:9 YouTube</option>
-      <option value="1:1 square">1:1 Square</option>
-    </select>
-  </div>
+<textarea id="videoPrompt"
+placeholder="Describe your video story..."></textarea>
 
-  <button onclick="generateVideoPlan()">
-    ✨ Generate Video Storyboard
-  </button>
+<div class="video-options">
 
-  <div id="videoResult">
-    Your video storyboard will appear here.
-  </div>
+<label for="videoStyle">Video Style</label>
+
+<select id="videoStyle">
+<option value="Cinematic 3D">Cinematic 3D</option>
+<option value="Ultra Realistic">Ultra Realistic</option>
+<option value="Anime">Anime</option>
+<option value="Fantasy">Fantasy</option>
+</select>
+
+<label for="videoRatio">Aspect Ratio</label>
+
+<select id="videoRatio">
+<option value="9:16 vertical">9:16 Shorts</option>
+<option value="16:9 landscape">16:9 YouTube</option>
+<option value="1:1 square">1:1 Square</option>
+</select>
+
+</div>
+
+<button onclick="generateVideoPlan()">
+✨ Generate Video Storyboard
+</button>
+
+<div id="videoResult">
+Your video storyboard will appear here.
+</div>
+
 </section>
 
 </body>
