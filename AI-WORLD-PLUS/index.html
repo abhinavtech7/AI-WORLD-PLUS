@@ -39,6 +39,17 @@ AI<span>WORLD</span>
 Launch workspace <b>↗</b>
 </a>
 
+<!-- AUTH BUTTONS -->
+<button class="nav-button" id="auth-open" type="button">
+Sign Up / Login
+</button>
+
+<span id="user-info"></span>
+
+<button id="logout-btn" type="button" hidden>
+Logout
+</button>
+
 <button class="menu-toggle" aria-label="Open menu">☰</button>
 
 </header>
@@ -145,100 +156,70 @@ Let your creativity take over.
 
 <button class="tool-card" data-tool="chat">
 
-<img src="assets/chat-3d.jpg"
-alt="3D AI Chat">
+<img src="assets/chat-3d.jpg" alt="3D AI Chat">
 
 <div class="tool-card-body">
-
 <div class="card-meta">THINK · LEARN · EXPLORE</div>
-
 <h3>AI Chat <span>↗</span></h3>
-
-<p>
-Ask questions, discover answers and brainstorm with an assistant.
-</p>
-
+<p>Ask questions, discover answers and brainstorm with an assistant.</p>
 </div>
+
 </button>
 
 <!-- AI IMAGE -->
 
 <button class="tool-card" data-tool="image">
 
-<img src="assets/image-3d.jpg"
-alt="3D AI Image">
+<img src="assets/image-3d.jpg" alt="3D AI Image">
 
 <div class="tool-card-body">
-
 <div class="card-meta">IMAGINE · GENERATE</div>
-
 <h3>AI Image <span>↗</span></h3>
-
-<p>
-Turn a text idea into a detailed image prompt and artwork concept.
-</p>
-
+<p>Turn a text idea into a detailed image prompt and artwork concept.</p>
 </div>
+
 </button>
 
 <!-- AI VIDEO -->
 
 <button class="tool-card" data-tool="video">
 
-<img src="assets/video-3d.jpg"
-alt="3D AI Video">
+<img src="assets/video-3d.jpg" alt="3D AI Video">
 
 <div class="tool-card-body">
-
 <div class="card-meta">SCENE · STORY · MOTION</div>
-
 <h3>AI Video <span>↗</span></h3>
-
-<p>
-Build scene ideas and prompts for your next video creation.
-</p>
-
+<p>Build scene ideas and prompts for your next video creation.</p>
 </div>
+
 </button>
 
 <!-- AI VOICE -->
 
 <button class="tool-card" data-tool="voice">
 
-<img src="assets/voice-3d.jpg"
-alt="3D AI Voice">
+<img src="assets/voice-3d.jpg" alt="3D AI Voice">
 
 <div class="tool-card-body">
-
 <div class="card-meta">SPEAK · LISTEN</div>
-
 <h3>AI Voice <span>↗</span></h3>
-
-<p>
-Prepare voiceovers, narration and text-to-speech scripts.
-</p>
-
+<p>Prepare voiceovers, narration and text-to-speech scripts.</p>
 </div>
+
 </button>
 
 <!-- AI WRITER -->
 
 <button class="tool-card" data-tool="writer">
 
-<img src="assets/writer-3d.jpg"
-alt="3D AI Writer">
+<img src="assets/writer-3d.jpg" alt="3D AI Writer">
 
 <div class="tool-card-body">
-
 <div class="card-meta">WRITE · CREATE · SHARE</div>
-
 <h3>AI Writer <span>↗</span></h3>
-
-<p>
-Shape stories, captions, descriptions and fresh content ideas.
-</p>
-
+<p>Shape stories, captions, descriptions and fresh content ideas.</p>
 </div>
+
 </button>
 
 </div>
@@ -333,7 +314,7 @@ Explore the toolkit <b>→</b>
 
 </section>
 
-<!-- NEW: FOUNDER SECTION -->
+<!-- FOUNDER SECTION -->
 
 <section class="founder-section" id="founder">
 
@@ -379,8 +360,6 @@ easier for everyone.
 
 </section>
 
-<!-- END FOUNDER SECTION -->
-
 </main>
 
 <!-- FOOTER -->
@@ -400,14 +379,11 @@ AI<span>WORLD</span>
 
 </footer>
 
-<script src="script.js"></script>
-
-<!-- EXISTING AI IMAGE GENERATOR -->
+<!-- AI IMAGE GENERATOR -->
 
 <section id="ai-image-generator" class="image-generator">
 
 <h2>✨ AI Image Generator</h2>
-
 <p>Create amazing images with AI</p>
 
 <textarea id="imagePrompt"
@@ -423,12 +399,11 @@ Your AI image will appear here.
 
 </section>
 
-<!-- EXISTING VIDEO STUDIO -->
+<!-- VIDEO STUDIO -->
 
 <section id="video-studio" class="image-generator">
 
 <h2>🎬 AI WORLD VIDEO STUDIO</h2>
-
 <p>Create cinematic video storyboards with AI</p>
 
 <textarea id="videoPrompt"
@@ -464,6 +439,92 @@ Your video storyboard will appear here.
 </div>
 
 </section>
+
+<!-- FIREBASE SIGN UP / LOGIN -->
+
+<div id="auth-modal" class="auth-modal" hidden>
+
+<div class="auth-box">
+
+<button
+id="auth-close"
+class="auth-close"
+type="button"
+aria-label="Close">
+✕
+</button>
+
+<h2 id="auth-heading">Create Account</h2>
+
+<p>Welcome to AI WORLD PLUS</p>
+
+<form id="auth-form">
+
+<input
+id="auth-name"
+type="text"
+placeholder="Your Name"
+autocomplete="name"
+required
+>
+
+<input
+id="auth-email"
+type="email"
+placeholder="Email Address"
+autocomplete="email"
+required
+>
+
+<input
+id="auth-password"
+type="password"
+placeholder="Password"
+autocomplete="new-password"
+minlength="6"
+required
+>
+
+<input
+id="auth-confirm"
+type="password"
+placeholder="Confirm Password"
+autocomplete="new-password"
+minlength="6"
+required
+>
+
+<button type="submit" id="auth-submit">
+Create Account
+</button>
+
+<p id="auth-message" role="status"></p>
+
+</form>
+
+<p>
+<span id="auth-switch-text">
+Already have an account?
+</span>
+
+<button
+type="button"
+id="auth-switch">
+Login
+</button>
+</p>
+
+</div>
+
+</div>
+
+<!-- EXISTING AI WORLD JAVASCRIPT -->
+
+<script src="script.js"></script>
+
+<!-- FIREBASE AUTH JAVASCRIPT -->
+
+<script type="module" src="auth.js"></script>
 
 </body>
 </html>
