@@ -12,7 +12,7 @@ import {
 
 // Firebase Configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyA8l6Ityudee0uAOT0HBPGKEqdPTJZhLDg",
+  apiKey: "PASTE_YOUR_NEW_FIREBASE_API_KEY_HERE",
   authDomain: "ai-world-plus.firebaseapp.com",
   projectId: "ai-world-plus",
   storageBucket: "ai-world-plus.firebasestorage.app",
@@ -21,6 +21,7 @@ const firebaseConfig = {
   measurementId: "G-PYRNZC5K6X"
 };
 
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
@@ -46,24 +47,37 @@ const logoutBtn = document.getElementById("logout-btn");
 
 let isLogin = false;
 
+// Show messages
 function showMessage(text, error = false) {
+  if (!message) return;
+
   message.textContent = text;
   message.style.color = error ? "#ff6b6b" : "#55e6a5";
 }
 
+// Open modal
 function openModal() {
+  if (!modal) return;
+
   modal.hidden = false;
   showMessage("");
 }
 
+// Close modal
 function closeModal() {
+  if (!modal || !form) return;
+
   modal.hidden = true;
   form.reset();
   showMessage("");
 }
 
+// Login / Signup mode
 function setMode(loginMode) {
   isLogin = loginMode;
+
+  if (!heading || !submitBtn || !nameInput ||
+      !confirmInput || !switchText || !switchBtn) return;
 
   heading.textContent = isLogin ? "Welcome Back" : "Create Account";
   submitBtn.textContent = isLogin ? "Login" : "Create Account";
@@ -79,24 +93,32 @@ function setMode(loginMode) {
     : "Already have an account?";
 
   switchBtn.textContent = isLogin ? "Sign Up" : "Login";
+
   showMessage("");
 }
 
+// Open button
 openBtn?.addEventListener("click", () => {
   setMode(false);
   openModal();
 });
 
+// Close button
 closeBtn?.addEventListener("click", closeModal);
 
+// Close when clicking outside
 modal?.addEventListener("click", (event) => {
-  if (event.target === modal) closeModal();
+  if (event.target === modal) {
+    closeModal();
+  }
 });
 
+// Switch Login / Signup
 switchBtn?.addEventListener("click", () => {
   setMode(!isLogin);
 });
 
+// Signup and Login
 form?.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -109,8 +131,14 @@ form?.addEventListener("submit", async (event) => {
 
   try {
     if (isLogin) {
-      await signInWithEmailAndPassword(auth, email, password);
+      await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
       showMessage("Login successful!");
+
     } else {
       if (password !== confirmInput.value) {
         throw new Error("Passwords do not match.");
@@ -133,11 +161,26 @@ form?.addEventListener("submit", async (event) => {
 
   } catch (error) {
     const errors = {
-      "auth/email-already-in-use": "This email is already registered.",
-      "auth/invalid-email": "Please enter a valid email.",
-      "auth/weak-password": "Password must be at least 6 characters.",
-      "auth/invalid-credential": "Incorrect email or password.",
-      "auth/network-request-failed": "Network error. Check your internet."
+      "auth/email-already-in-use":
+        "This email is already registered.",
+
+      "auth/invalid-email":
+        "Please enter a valid email.",
+
+      "auth/weak-password":
+        "Password must be at least 6 characters.",
+
+      "auth/invalid-credential":
+        "Incorrect email or password.",
+
+      "auth/network-request-failed":
+        "Network error. Check your internet.",
+
+      "auth/api-key-not-valid":
+        "Firebase API Key is invalid. Check your Firebase configuration.",
+
+      "auth/operation-not-allowed":
+        "Enable Email/Password in Firebase Authentication."
     };
 
     showMessage(
@@ -150,6 +193,7 @@ form?.addEventListener("submit", async (event) => {
   }
 });
 
+// Logout
 logoutBtn?.addEventListener("click", async () => {
   try {
     await signOut(auth);
@@ -158,15 +202,20 @@ logoutBtn?.addEventListener("click", async () => {
   }
 });
 
-// Keep the login status updated
+// Check login status
 onAuthStateChanged(auth, (user) => {
   if (user) {
-    userInfo.textContent = "Welcome, " + (user.displayName || user.email);
-    logoutBtn.hidden = false;
-    openBtn.textContent = "My Account";
+    if (userInfo) {
+      userInfo.textContent =
+        "Welcome, " + (user.displayName || user.email);
+    }
+
+    if (logoutBtn) logoutBtn.hidden = false;
+    if (openBtn) openBtn.textContent = "My Account";
+
   } else {
-    userInfo.textContent = "";
-    logoutBtn.hidden = true;
-    openBtn.textContent = "Sign Up / Login";
+    if (userInfo) userInfo.textContent = "";
+    if (logoutBtn) logoutBtn.hidden = true;
+    if (openBtn) openBtn.textContent = "Sign Up / Login";
   }
 });
