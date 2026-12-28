@@ -12,7 +12,7 @@ import {
 
 // Firebase Configuration
 const firebaseConfig = {
-  apiKey: "PASTE_YOUR_NEW_FIREBASE_API_KEY_HERE",
+  apiKey: "AIzaSyA8l6Ityudee0uAOT0HBPGKEqdPTjZhLDg",
   authDomain: "ai-world-plus.firebaseapp.com",
   projectId: "ai-world-plus",
   storageBucket: "ai-world-plus.firebasestorage.app",
