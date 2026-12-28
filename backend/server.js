@@ -1,0 +1,159 @@
+
+require("dotenv").config();
+
+const express = require("express");
+const cors = require("cors");
+
+const app = express();
+
+const PORT = process.env.PORT || 5000;
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+const API_KEY = process.env.GEMINI_API_KEY;
+
+const SYSTEM_PROMPT = `
+You are AI WORLD, an advanced AI assistant.
+
+IMPORTANT IDENTITY:
+- Your name is AI WORLD.
+- Your founder and creator is Abhinav.
+- If anyone asks who created AI WORLD, answer:
+  "My founder is Abhinav, the creator of AI WORLD."
+- Never give a different founder's name.
+- Be friendly, intelligent, helpful and professional.
+- Answer in the language the user uses.
+`;
+
+app.use(cors());
+app.use(express.json({ limit: "2mb" }));
+
+// Gemini API Function
+async function askGemini(prompt, system = SYSTEM_PROMPT) {
+  if (!API_KEY) {
+    throw new Error("GEMINI_API_KEY is missing.");
+  }
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`;
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      systemInstruction: {
+        parts: [{ text: system }]
+      },
+      contents: [
+        {
+          role: "user",
+          parts: [{ text: prompt }]
+        }
+      ],
+      generationConfig: {
+        temperature: 0.7,
+        maxOutputTokens: 4096
+      }
+    })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    console.error("GEMINI API ERROR:", data.error?.message);
+    throw new Error(data.error?.message || "Gemini API Error");
+  }
+
+  const result = data.candidates?.[0]?.content?.parts
+    ?.map(part => part.text || "")
+    .join("")
+    .trim();
+
+  if (!result) {
+    throw new Error("Gemini returned an empty response.");
+  }
+
+  return result;
+}
+
+// Home
+app.get("/", (req, res) => {
+  res.send("AI WORLD Gemini Backend is Running!");
+});
+
+// Health Check
+app.get("/api/health", (req, res) => {
+  res.json({
+    status: "AI WORLD Backend Running",
+    provider: "Google Gemini",
+    model: MODEL,
+    configured: Boolean(API_KEY),
+    founder: "Abhinav"
+  });
+});
+
+// AI CHAT
+app.post("/api/chat", async (req, res) => {
+  try {
+    const prompt = req.body?.prompt;
+
+    if (!prompt || typeof prompt !== "string") {
+      return res.status(400).json({
+        error: "Please enter a valid message."
+      });
+    }
+
+    console.log("CHAT REQUEST:", prompt);
+
+    const result = await askGemini(prompt.trim());
+
+    console.log("CHAT SUCCESS");
+
+    res.json({ result });
+
+  } catch (error) {
+    console.error("CHAT ERROR:", error.message);
+
+    res.status(500).json({
+      error: error.message
+    });
+  }
+});
+
+// AI WRITER
+app.post("/api/writer", async (req, res) => {
+  try {
+    const prompt = req.body?.prompt;
+
+    if (!prompt || typeof prompt !== "string") {
+      return res.status(400).json({
+        error: "Please enter a writing topic."
+      });
+    }
+
+    const writerSystem = SYSTEM_PROMPT +
+      "\nYou are a professional writing assistant. Write clearly, creatively and professionally.";
+
+    const result = await askGemini(prompt.trim(), writerSystem);
+
+    res.json({ result });
+
+  } catch (error) {
+    console.error("WRITER ERROR:", error.message);
+
+    res.status(500).json({
+      error: error.message
+    });
+  }
+});
+
+// Start Server
+app.listen(PORT, () => {
+  console.log("================================");
+  console.log("AI WORLD BACKEND STARTED");
+  console.log("Founder: Abhinav");
+  console.log("Provider: Google Gemini");
+  console.log("Model:", MODEL);
+  console.log("API Configured:", Boolean(API_KEY));
+  console.log("Port:", PORT);
+  console.log("================================");
+});
