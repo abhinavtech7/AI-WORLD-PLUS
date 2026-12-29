@@ -1644,3 +1644,73 @@ body {
     font-size: 23px;
   }
 }
+
+/* =====================================
+   AI WORLD — MOBILE LOGIN BUTTON FIX
+   ===================================== */
+
+/* Keep Login visible on desktop */
+#auth-open {
+  display: inline-flex;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* Android and small screen fix */
+@media (max-width: 650px) {
+
+  .nav-wrap {
+    gap: 8px;
+  }
+
+  .nav-wrap > #auth-open {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 9px 11px;
+    gap: 5px;
+    font-size: 11px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .nav-wrap > .nav-button:not(#auth-open) {
+    display: none;
+  }
+
+  .nav-wrap > .menu-toggle {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  #user-info {
+    display: none;
+  }
+
+  #logout-btn {
+    padding: 8px 9px;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  .logo {
+    font-size: 18px;
+    gap: 5px;
+  }
+
+  .logo-icon {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 380px) {
+  .nav-wrap {
+    gap: 5px;
+  }
+
+  .nav-wrap > #auth-open {
+    padding: 8px;
+    font-size: 10px;
+  }
+}
