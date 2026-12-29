@@ -1048,3 +1048,69 @@ footer {
     padding: 20px;
   }
 }
+/* =================================
+   AI WORLD PLUS - MULTICOLOR LIGHTNING
+================================= */
+
+body {
+  position: relative;
+  isolation: isolate;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(ellipse at 10% 20%, rgba(0, 210, 255, 0.15), transparent 35%),
+    radial-gradient(ellipse at 90% 25%, rgba(180, 70, 255, 0.16), transparent 35%),
+    radial-gradient(ellipse at 50% 90%, rgba(0, 255, 150, 0.10), transparent 40%);
+
+  animation: electricGlow 7s ease-in-out infinite alternate;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    linear-gradient(115deg, transparent 47%, rgba(0, 220, 255, 0.22) 49%, transparent 51%),
+    linear-gradient(65deg, transparent 48%, rgba(180, 70, 255, 0.20) 50%, transparent 52%),
+    linear-gradient(155deg, transparent 48%, rgba(0, 255, 160, 0.18) 50%, transparent 52%);
+
+  background-size: 250% 250%;
+  opacity: 0;
+  animation: lightningFlash 5s linear infinite;
+}
+
+@keyframes electricGlow {
+  0% {
+    filter: hue-rotate(0deg);
+    opacity: 0.65;
+  }
+  100% {
+    filter: hue-rotate(100deg);
+    opacity: 1;
+  }
+}
+
+@keyframes lightningFlash {
+  0%, 82%, 86%, 100% {
+    opacity: 0;
+  }
+  83% {
+    opacity: 0.8;
+  }
+  84% {
+    opacity: 0.15;
+  }
+  85% {
+    opacity: 0.9;
+  }
+}
