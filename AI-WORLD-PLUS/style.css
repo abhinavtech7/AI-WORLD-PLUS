@@ -1114,3 +1114,10 @@ body::after {
     opacity: 0.9;
   }
 }
+@media (max-width: 650px) {
+  #auth-open {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
