@@ -45,7 +45,340 @@ const toolData = {
 let active = "chat";
 let generatedImageURL = null;
 
+// Conversation history
+const CHAT_STORAGE_KEY = "ai-world-conversation-v1";
+
+let chatHistory = [];
+
+try {
+  const saved = localStorage.getItem(CHAT_STORAGE_KEY);
+  const parsed = saved ? JSON.parse(saved) : [];
+
+  if (Array.isArray(parsed)) {
+    chatHistory = parsed.filter(item =>
+      item &&
+      ["user", "assistant"].includes(item.role) &&
+      typeof item.content === "string"
+    ).slice(-40);
+  }
+} catch (error) {
+  console.warn("Could not load saved chat history:", error);
+}
+
 const $ = id => document.getElementById(id);
+
+function saveChatHistory() {
+  try {
+    localStorage.setItem(
+      CHAT_STORAGE_KEY,
+      JSON.stringify(chatHistory.slice(-40))
+    );
+  } catch (error) {
+    console.warn("Could not save chat history:", error);
+  }
+}
+
+// Safe Markdown formatting
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function formatInline(value) {
+  return escapeHTML(value)
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.*?)\*/g, "<em>$1</em>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
+function renderMarkdown(value) {
+  const lines = String(value).split("\n");
+  let html = "";
+  let index = 0;
+
+  while (index < lines.length) {
+    const line = lines[index].trim();
+
+    if (!line) {
+      index++;
+      continue;
+    }
+
+    // Markdown tables
+    if (
+      line.startsWith("|") &&
+      index + 1 < lines.length &&
+      /^\|?[\s:|-]+\|?$/.test(lines[index + 1].trim())
+    ) {
+      const tableRows = [];
+
+      while (
+        index < lines.length &&
+        lines[index].trim().startsWith("|")
+      ) {
+        tableRows.push(
+          lines[index].trim()
+            .split("|")
+            .slice(1, -1)
+            .map(cell => cell.trim())
+        );
+        index++;
+      }
+
+      const rows = tableRows.filter(row =>
+        !row.every(cell => /^:?-+:?$/.test(cell))
+      );
+
+      if (rows.length) {
+        html += "<div class='ai-table-wrap'><table class='ai-table'>";
+
+        rows.forEach((row, rowIndex) => {
+          const tag = rowIndex === 0 ? "th" : "td";
+          html += "<tr>";
+
+          row.forEach(cell => {
+            html += `<${tag}>${formatInline(cell)}</${tag}>`;
+          });
+
+          html += "</tr>";
+        });
+
+        html += "</table></div>";
+      }
+
+      continue;
+    }
+
+    // Headings
+    if (line.startsWith("### ")) {
+      html += `<h4>${formatInline(line.slice(4))}</h4>`;
+      index++;
+      continue;
+    }
+
+    if (line.startsWith("## ")) {
+      html += `<h3>${formatInline(line.slice(3))}</h3>`;
+      index++;
+      continue;
+    }
+
+    if (line.startsWith("# ")) {
+      html += `<h2>${formatInline(line.slice(2))}</h2>`;
+      index++;
+      continue;
+    }
+
+    // Bullet points
+    if (/^[-*]\s+/.test(line)) {
+      html += "<ul>";
+
+      while (
+        index < lines.length &&
+        /^[-*]\s+/.test(lines[index].trim())
+      ) {
+        const item = lines[index].trim().replace(/^[-*]\s+/, "");
+        html += `<li>${formatInline(item)}</li>`;
+        index++;
+      }
+
+      html += "</ul>";
+      continue;
+    }
+
+    // Numbered lists
+    if (/^\d+[.)]\s+/.test(line)) {
+      html += "<ol>";
+
+      while (
+        index < lines.length &&
+        /^\d+[.)]\s+/.test(lines[index].trim())
+      ) {
+        const item = lines[index].trim().replace(/^\d+[.)]\s+/, "");
+        html += `<li>${formatInline(item)}</li>`;
+        index++;
+      }
+
+      html += "</ol>";
+      continue;
+    }
+
+    // Normal paragraph
+    html += `<p>${formatInline(line)}</p>`;
+    index++;
+  }
+
+  return html;
+}
+
+function renderChat() {
+  const result = $("result");
+  if (!result) return;
+
+  result.replaceChildren();
+
+  const style = document.createElement("style");
+  style.textContent = `
+    .ai-chat-history {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+    }
+
+    .ai-chat-message {
+      padding: 15px 18px;
+      border-radius: 15px;
+      max-width: 95%;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .ai-chat-user {
+      align-self: flex-end;
+      background: rgba(98, 197, 255, 0.13);
+      border: 1px solid rgba(98, 197, 255, 0.25);
+    }
+
+    .ai-chat-assistant {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      width: 100%;
+    }
+
+    .ai-chat-role {
+      font-size: 12px;
+      font-weight: 800;
+      color: #62c5ff;
+      margin-bottom: 8px;
+    }
+
+    .ai-chat-content p {
+      margin: 8px 0;
+      white-space: pre-wrap;
+    }
+
+    .ai-chat-content h2,
+    .ai-chat-content h3,
+    .ai-chat-content h4 {
+      margin: 15px 0 8px;
+      color: #62c5ff;
+    }
+
+    .ai-chat-content strong {
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .ai-chat-content li {
+      margin: 7px 0;
+    }
+
+    .ai-chat-content ul,
+    .ai-chat-content ol {
+      padding-left: 23px;
+    }
+
+    .ai-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+
+    .ai-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 260px;
+    }
+
+    .ai-table th,
+    .ai-table td {
+      padding: 10px;
+      border: 1px solid rgba(255,255,255,0.15);
+      text-align: left;
+    }
+
+    .ai-table th {
+      color: #62c5ff;
+      background: rgba(98,197,255,0.08);
+    }
+
+    .ai-chat-content code {
+      background: rgba(255,255,255,0.1);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+  `;
+
+  result.appendChild(style);
+
+  const container = document.createElement("div");
+  container.className = "ai-chat-history";
+
+  if (chatHistory.length === 0) {
+    const welcome = document.createElement("p");
+    welcome.textContent =
+      "✧ Hello! I'm AI WORLD. Ask me anything to get started.";
+    welcome.style.opacity = "0.75";
+    container.appendChild(welcome);
+  }
+
+  chatHistory.forEach(message => {
+    const bubble = document.createElement("div");
+
+    bubble.className =
+      "ai-chat-message " +
+      (message.role === "user"
+        ? "ai-chat-user"
+        : "ai-chat-assistant");
+
+    const role = document.createElement("div");
+    role.className = "ai-chat-role";
+    role.textContent =
+      message.role === "user" ? "YOU" : "✧ AI WORLD";
+
+    const content = document.createElement("div");
+    content.className = "ai-chat-content";
+    content.innerHTML = renderMarkdown(message.content);
+
+    bubble.append(role, content);
+    container.appendChild(bubble);
+  });
+
+  result.appendChild(container);
+
+  if (chatHistory.length > 0) {
+    const actions = document.createElement("div");
+    actions.style.marginTop = "18px";
+
+    const copy = document.createElement("button");
+    copy.textContent = "📋 Copy Conversation";
+
+    copy.onclick = async () => {
+      const text = chatHistory.map(message =>
+        (message.role === "user" ? "You: " : "AI WORLD: ") +
+        message.content
+      ).join("\n\n");
+
+      try {
+        await navigator.clipboard.writeText(text);
+        copy.textContent = "✓ Copied";
+      } catch {
+        copy.textContent = "Copy unavailable";
+      }
+    };
+
+    actions.appendChild(copy);
+    result.appendChild(actions);
+  }
+
+  result.scrollTop = result.scrollHeight;
+}
 
 function showText(text) {
   const result = $("result");
@@ -116,7 +449,11 @@ function chooseTool(key) {
   $("tool-hint").textContent = data.hint;
   $("run-btn").textContent = data.button + " →";
 
-  showText("✧ Your creative result will appear here.");
+  if (key === "chat") {
+    renderChat();
+  } else {
+    showText("✧ Your creative result will appear here.");
+  }
 
   $("studio").scrollIntoView({
     behavior: "smooth"
@@ -129,13 +466,17 @@ document.querySelectorAll(".tool-card").forEach(card => {
   });
 });
 
-async function callAI(endpoint, prompt) {
+async function callAI(endpoint, prompt, messages = null) {
+  const body = messages
+    ? { messages }
+    : { prompt };
+
   const response = await fetch(API + endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ prompt })
+    body: JSON.stringify(body)
   });
 
   let data;
@@ -153,6 +494,56 @@ async function callAI(endpoint, prompt) {
   }
 
   return data;
+}
+
+// Continuous AI conversation
+async function sendChatMessage(prompt) {
+  const newMessage = {
+    role: "user",
+    content: prompt
+  };
+
+  chatHistory.push(newMessage);
+  chatHistory = chatHistory.slice(-40);
+
+  saveChatHistory();
+  renderChat();
+
+  const messagesToSend = chatHistory.map(message => ({
+    role: message.role,
+    content: message.content
+  }));
+
+  try {
+    const data = await callAI(
+      "/api/chat",
+      null,
+      messagesToSend
+    );
+
+    const answer = data.result || "No response received.";
+
+    chatHistory.push({
+      role: "assistant",
+      content: answer
+    });
+
+    chatHistory = chatHistory.slice(-40);
+    saveChatHistory();
+    renderChat();
+
+  } catch (error) {
+    chatHistory.push({
+      role: "assistant",
+      content: "Sorry, an error occurred: " + error.message
+    });
+
+    chatHistory = chatHistory.slice(-40);
+    saveChatHistory();
+    renderChat();
+
+    console.error("AI CHAT ERROR:", error);
+  }
 }
 
 async function createImage(prompt, result) {
@@ -217,7 +608,11 @@ async function runTool() {
   const prompt = $("prompt").value.trim();
 
   if (!prompt) {
-    showText("Please enter something first.");
+    if (active === "chat") {
+      $("prompt").focus();
+    } else {
+      showText("Please enter something first.");
+    }
     return;
   }
 
@@ -228,8 +623,8 @@ async function runTool() {
 
   try {
     if (active === "chat") {
-      const data = await callAI("/api/chat", prompt);
-      showText(data.result || "No response received.");
+      $("prompt").value = "";
+      await sendChatMessage(prompt);
     }
 
     else if (active === "writer") {
@@ -367,4 +762,9 @@ Remember: Create a storyboard, not an actual MP4 video.
   } catch (error) {
     result.textContent = "ERROR: " + error.message;
   }
+}
+
+// Show saved conversation when the page opens
+if (active === "chat") {
+  renderChat();
 }
