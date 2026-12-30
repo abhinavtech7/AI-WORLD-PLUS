@@ -7,12 +7,127 @@
 <meta name="theme-color" content="#070914">
 
 <title>AI WORLD — Create Beyond Limits</title>
+<meta name="description" content="AI WORLD PLUS brings AI chat, image, video, voice, writing, coding and PDF tools together in one creative workspace.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="style.css">
+
+<style>
+/* NEW INFORMATION SECTIONS - Existing design remains untouched */
+
+.info-section {
+    padding: 75px 8%;
+    color: #fff;
+    background: rgba(7, 9, 20, 0.96);
+}
+
+.info-container {
+    max-width: 1050px;
+    margin: auto;
+}
+
+.info-section h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 32px;
+    margin-bottom: 20px;
+}
+
+.info-section h2 span {
+    color: #25e5ff;
+}
+
+.info-section h3 {
+    margin-top: 28px;
+    margin-bottom: 10px;
+    color: #25e5ff;
+    font-size: 19px;
+}
+
+.info-section p,
+.info-section li {
+    color: #b8bfd3;
+    line-height: 1.8;
+    font-size: 15px;
+}
+
+.info-section ul {
+    padding-left: 22px;
+}
+
+.info-section a {
+    color: #25e5ff;
+    text-decoration: none;
+}
+
+.info-card {
+    padding: 28px;
+    margin-top: 20px;
+    border: 1px solid rgba(37,229,255,.18);
+    border-radius: 16px;
+    background: rgba(255,255,255,.035);
+}
+
+.feedback-form {
+    display: grid;
+    gap: 15px;
+    margin-top: 22px;
+}
+
+.feedback-form input,
+.feedback-form textarea {
+    width: 100%;
+    padding: 14px;
+    color: white;
+    background: #101525;
+    border: 1px solid rgba(37,229,255,.2);
+    border-radius: 9px;
+    font: inherit;
+}
+
+.feedback-form textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.feedback-form button {
+    padding: 13px 20px;
+    border: 0;
+    border-radius: 9px;
+    background: #25dff5;
+    color: #07101b;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.info-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.info-links a {
+    color: #25e5ff;
+    text-decoration: none;
+}
+
+.info-links a:hover {
+    text-decoration: underline;
+}
+
+@media(max-width:600px) {
+    .info-section {
+        padding: 50px 6%;
+    }
+
+    .info-section h2 {
+        font-size: 26px;
+    }
+}
+</style>
 </head>
 
 <body>
@@ -177,8 +292,6 @@ Let your creativity take over.
 </div>
 </button>
 
-<!-- AI CODE ASSISTANT -->
-
 <button class="tool-card" data-tool="code" id="code-tool-card">
 
 <div class="code-card-art">
@@ -192,8 +305,6 @@ Let your creativity take over.
 </div>
 
 </button>
-
-<!-- AI PDF ASSISTANT -->
 
 <button class="tool-card" data-tool="pdf" id="pdf-tool-card">
 
@@ -211,8 +322,6 @@ Let your creativity take over.
 
 </div>
 </section>
-
-<!-- STUDIO -->
 
 <section class="studio" id="studio">
 
@@ -306,8 +415,6 @@ Create with AI <b>→</b>
 
 </section>
 
-<!-- AI PDF ASSISTANT -->
-
 <section id="ai-pdf-assistant" class="image-generator">
 
 <h2><span class="pdf-icon">📄</span> AI PDF Assistant</h2>
@@ -316,11 +423,7 @@ Create with AI <b>→</b>
 
 <div class="pdf-upload-area">
 
-<input
-type="file"
-id="pdfFile"
-accept=".pdf,application/pdf"
->
+<input type="file" id="pdfFile" accept=".pdf,application/pdf">
 
 <p id="pdfFileName">Choose a PDF document</p>
 
@@ -346,8 +449,6 @@ Your PDF answers will appear here.
 
 </section>
 
-<!-- ABOUT -->
-
 <section class="about" id="about">
 
 <div class="about-orb">✦</div>
@@ -372,8 +473,6 @@ Explore the toolkit <b>→</b>
 </div>
 
 </section>
-
-<!-- FOUNDER -->
 
 <section class="founder-section" id="founder">
 
@@ -413,6 +512,217 @@ easier for everyone.
 
 </section>
 
+<!-- NEW: ABOUT US -->
+
+<section class="info-section" id="about-us">
+<div class="info-container">
+
+<div class="eyebrow">WHO WE ARE</div>
+<h2>About <span>AI WORLD PLUS</span></h2>
+
+<div class="info-card">
+<p>
+AI WORLD PLUS is an online creative platform designed to bring multiple AI-powered tools together in one convenient workspace.
+</p>
+
+<p>
+Our goal is to make exploring artificial intelligence, learning, writing, coding and creativity easier and more accessible.
+</p>
+
+<p>
+AI WORLD PLUS is continuously being improved with new ideas and features.
+</p>
+</div>
+
+</div>
+</section>
+
+<!-- NEW: PRIVACY POLICY -->
+
+<section class="info-section" id="privacy-policy">
+<div class="info-container">
+
+<div class="eyebrow">YOUR PRIVACY MATTERS</div>
+<h2>Privacy <span>Policy</span></h2>
+
+<div class="info-card">
+
+<p><b>Last updated: December 30, 2026</b></p>
+
+<p>
+This Privacy Policy explains how AI WORLD PLUS handles information when visitors use our website.
+</p>
+
+<h3>1. Information You Provide</h3>
+<p>
+If you create an account, information such as your name and email address may be processed by our authentication provider. If you use website tools, the text, questions or files you submit may be sent to the relevant service to provide the requested feature.
+</p>
+
+<h3>2. How Information Is Used</h3>
+<ul>
+<li>To provide and operate website features.</li>
+<li>To support account login and authentication.</li>
+<li>To respond to requests submitted through AI tools.</li>
+<li>To maintain and improve website performance and security.</li>
+</ul>
+
+<h3>3. Cookies and Local Storage</h3>
+<p>
+The website or its service providers may use cookies or local storage for functions such as authentication, preferences and chat history. Browser settings can be used to manage or clear local storage and cookies.
+</p>
+
+<h3>4. Third-Party Services</h3>
+<p>
+Some features may rely on third-party providers, such as authentication, hosting, AI processing or document-processing services. Those providers may process information according to their own privacy policies and terms.
+</p>
+
+<h3>5. Data Security</h3>
+<p>
+Reasonable measures are used to help protect information. However, no internet service can guarantee complete security.
+</p>
+
+<h3>6. Children's Privacy</h3>
+<p>
+AI WORLD PLUS is not intended to knowingly collect personal information from children without appropriate permission where required by law.
+</p>
+
+<h3>7. Policy Updates</h3>
+<p>
+This policy may be updated as the website changes. Updated information will be published on this page.
+</p>
+
+<h3>8. Contact</h3>
+<p>
+For privacy-related questions, refer to the Contact Us section of this website.
+</p>
+
+</div>
+</div>
+</section>
+
+<!-- NEW: TERMS AND CONDITIONS -->
+
+<section class="info-section" id="terms">
+<div class="info-container">
+
+<div class="eyebrow">WEBSITE GUIDELINES</div>
+<h2>Terms &amp; <span>Conditions</span></h2>
+
+<div class="info-card">
+
+<p><b>Last updated: December 30, 2026</b></p>
+
+<p>
+By accessing or using AI WORLD PLUS, you agree to these Terms and Conditions. If you do not agree, please do not use the website.
+</p>
+
+<h3>1. Use of the Website</h3>
+<p>
+You agree to use the website lawfully and responsibly. You must not misuse the services or attempt to interfere with their operation or security.
+</p>
+
+<h3>2. AI-Generated Content</h3>
+<p>
+AI-generated responses, images, writing suggestions and other outputs may be inaccurate or incomplete. Review important information independently before relying on it.
+</p>
+
+<h3>3. User Responsibility</h3>
+<p>
+You are responsible for the prompts, files and other content you submit. Do not submit content that violates another person's rights or applicable laws.
+</p>
+
+<h3>4. Availability</h3>
+<p>
+Features may be changed, interrupted or discontinued. We do not guarantee uninterrupted availability or error-free operation.
+</p>
+
+<h3>5. Third-Party Services</h3>
+<p>
+Some features depend on external services. Their availability and use may be governed by their own terms and policies.
+</p>
+
+<h3>6. Intellectual Property</h3>
+<p>
+The website's branding, design and original materials may be protected by applicable intellectual property laws. Do not copy or reuse them without permission where permission is required.
+</p>
+
+<h3>7. Changes to These Terms</h3>
+<p>
+These Terms may be updated from time to time. Continued use after an update means you accept the revised Terms, to the extent permitted by law.
+</p>
+
+<h3>8. Contact</h3>
+<p>
+For questions about these Terms, see the Contact Us section.
+</p>
+
+</div>
+</div>
+</section>
+
+<!-- NEW: CONTACT US -->
+
+<section class="info-section" id="contact">
+<div class="info-container">
+
+<div class="eyebrow">GET TO KNOW THE CREATOR</div>
+<h2>Contact <span>Us</span></h2>
+
+<div class="info-card">
+
+<h3>Founder &amp; Creator</h3>
+<p><b>Name:</b> Abhinav</p>
+<p><b>Location:</b> Sitamarhi, Bihar, India</p>
+<p><b>Platform:</b> AI WORLD PLUS</p>
+
+<p>
+Thank you for visiting AI WORLD PLUS. We appreciate your interest, suggestions and feedback.
+</p>
+
+</div>
+</div>
+</section>
+
+<!-- NEW: FEEDBACK -->
+
+<section class="info-section" id="feedback">
+<div class="info-container">
+
+<div class="eyebrow">HELP US IMPROVE</div>
+<h2>Share Your <span>Feedback</span></h2>
+
+<div class="info-card">
+
+<p>
+Have an idea, suggestion or problem to report? You can share it using the form below.
+</p>
+
+<form class="feedback-form" id="feedback-form">
+
+<input
+type="text"
+id="feedback-name"
+placeholder="Your name (optional)"
+>
+
+<textarea
+id="feedback-message"
+placeholder="Write your feedback or suggestion..."
+required
+></textarea>
+
+<button type="submit">
+Submit Feedback ✨
+</button>
+
+<p id="feedback-status" role="status"></p>
+
+</form>
+
+</div>
+</div>
+</section>
+
 </main>
 
 <!-- FOOTER -->
@@ -424,8 +734,16 @@ easier for everyone.
 AI<span>WORLD</span>
 </a>
 
+<div class="info-links">
+<a href="#about-us">About Us</a>
+<a href="#privacy-policy">Privacy Policy</a>
+<a href="#terms">Terms &amp; Conditions</a>
+<a href="#contact">Contact Us</a>
+<a href="#feedback">Feedback</a>
+</div>
+
 <span>
-© <span id="year"></span> AI WORLD · CREATE BEYOND LIMITS
+© <span id="year"></span> AI WORLD PLUS. All Rights Reserved.
 </span>
 
 <a href="#home">Back to top ↑</a>
@@ -526,6 +844,29 @@ Your video storyboard will appear here.
 
 </div>
 </div>
+
+<script>
+/* Feedback form - local confirmation only.
+   This form does not send or store feedback on a server. */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const feedbackForm = document.getElementById("feedback-form");
+    const feedbackStatus = document.getElementById("feedback-status");
+
+    if (feedbackForm) {
+        feedbackForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            feedbackStatus.textContent =
+                "Thank you for your feedback! This form is not connected to a submission service yet.";
+
+            feedbackForm.reset();
+        });
+    }
+
+});
+</script>
 
 <!-- PDF.JS LIBRARY -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
