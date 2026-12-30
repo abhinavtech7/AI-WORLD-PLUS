@@ -3,7 +3,6 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
-
 const app = express();
 
 const PORT = process.env.PORT || 5000;
@@ -43,8 +42,6 @@ Be friendly, intelligent, helpful and professional.
 `;
 
 app.use(cors());
-
-// UPDATED JSON LIMIT: 5MB
 app.use(express.json({ limit: "5mb" }));
 
 // GEMINI API FUNCTION
@@ -107,7 +104,8 @@ app.get("/api/health", (req, res) => {
     configured: Boolean(API_KEY),
     founder: "Abhinav",
     conversationMemory: true,
-    pdfAssistant: true
+    pdfAssistant: true,
+    feedback: true
   });
 });
 
@@ -223,10 +221,7 @@ app.post("/api/writer", async (req, res) => {
 
 });
 
-// =====================================
-// AI PDF ASSISTANT - NEW API
-// =====================================
-
+// AI PDF ASSISTANT
 app.post("/api/pdf", async (req, res) => {
 
   try {
@@ -290,6 +285,52 @@ Do not invent facts or pretend to have read missing content.
 
 });
 
+// AI WORLD - FEEDBACK SYSTEM (NO GMAIL)
+app.post("/api/feedback", (req, res) => {
+
+  try {
+
+    const { name, message } = req.body || {};
+
+    if (typeof message !== "string" || !message.trim()) {
+      return res.status(400).json({
+        error: "Please enter your feedback."
+      });
+    }
+
+    if (message.length > 5000) {
+      return res.status(400).json({
+        error: "Feedback is too long."
+      });
+    }
+
+    const safeName =
+      typeof name === "string"
+        ? name.trim().slice(0, 100)
+        : "Anonymous";
+
+    console.log("===== NEW AI WORLD FEEDBACK =====");
+    console.log("Name:", safeName || "Anonymous");
+    console.log("Message:", message.trim());
+    console.log("=================================");
+
+    res.json({
+      success: true,
+      message: "Thank you! Your feedback has been received."
+    });
+
+  } catch (error) {
+
+    console.error("FEEDBACK ERROR:", error.message);
+
+    res.status(500).json({
+      error: "Unable to receive feedback."
+    });
+
+  }
+
+});
+
 // START SERVER
 app.listen(PORT, () => {
 
@@ -301,6 +342,7 @@ app.listen(PORT, () => {
   console.log("API Configured:", Boolean(API_KEY));
   console.log("Conversation Memory: Enabled");
   console.log("PDF Assistant: Enabled");
+  console.log("Feedback System: Enabled");
   console.log("JSON Limit: 5MB");
   console.log("Port:", PORT);
   console.log("================================");
