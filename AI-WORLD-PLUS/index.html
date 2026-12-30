@@ -178,7 +178,7 @@ Let your creativity take over.
 </div>
 </button>
 
-<!-- NEW AI CODE ASSISTANT -->
+<!-- AI CODE ASSISTANT -->
 
 <button class="tool-card" data-tool="code" id="code-tool-card">
 
@@ -220,13 +220,11 @@ Let your creativity take over.
 <span class="active">✦ Prompt studio</span>
 <span>AI WORLD workspace</span>
 
-<!-- NEW CHAT BUTTON -->
 <button type="button" id="new-chat-btn">
 + New Chat
 </button>
 </div>
 
-<!-- CHAT HISTORY SELECTOR -->
 <div id="chat-history-area" hidden>
 <label for="chat-history-select">Previous chats</label>
 <select id="chat-history-select">
@@ -243,7 +241,6 @@ id="prompt"
 rows="4"
 placeholder="Describe your idea here..."></textarea>
 
-<!-- CODE ASSISTANT OPTIONS -->
 <div id="code-options" hidden>
 
 <label for="code-language">Programming language</label>
@@ -291,6 +288,46 @@ Create with AI <b>→</b>
 <p class="disclaimer">
 <b>Demo note:</b> AI features require a working secure AI backend.
 </p>
+
+</section>
+
+<!-- AI PDF ASSISTANT - NEW FEATURE -->
+
+<section id="ai-pdf-assistant" class="image-generator">
+
+<h2>📄 AI PDF Assistant</h2>
+
+<p>Upload your PDF and ask AI anything about your document.</p>
+
+<div class="pdf-upload-area">
+
+<input
+type="file"
+id="pdfFile"
+accept=".pdf,application/pdf"
+>
+
+<p id="pdfFileName">Choose a PDF document</p>
+
+</div>
+
+<textarea
+id="pdfQuestion"
+placeholder="Ask anything about your PDF..."
+rows="4"
+></textarea>
+
+<button type="button" id="pdfAskBtn">
+Ask AI About PDF ✨
+</button>
+
+<div
+id="pdfResult"
+aria-live="polite"
+style="white-space: pre-wrap;"
+>
+Your PDF answers will appear here.
+</div>
 
 </section>
 
@@ -474,6 +511,12 @@ Your video storyboard will appear here.
 
 </div>
 </div>
+
+<!-- PDF.JS LIBRARY -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<!-- EXISTING SCRIPTS -->
 
 <script src="script.js"></script>
 <script type="module" src="auth.js"></script>

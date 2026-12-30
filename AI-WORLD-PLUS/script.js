@@ -136,7 +136,6 @@ function loadChatSessions() {
       }
     }
 
-    // Migrate old conversation without deleting it.
     if (chatSessions.length === 0) {
       const oldSaved = localStorage.getItem(CHAT_STORAGE_KEY);
       const oldMessages = oldSaved
@@ -300,7 +299,6 @@ function renderMarkdown(value) {
       continue;
     }
 
-    // Fenced code blocks
     if (line.startsWith("```")) {
       const codeLines = [];
       index++;
@@ -322,7 +320,6 @@ function renderMarkdown(value) {
       continue;
     }
 
-    // Markdown tables
     if (
       line.startsWith("|") &&
       index + 1 < lines.length &&
@@ -1018,6 +1015,212 @@ Remember: Create a storyboard, not an actual MP4 video.
 }
 
 // =====================================
+// AI PDF ASSISTANT - NEW FEATURE
+// =====================================
+
+let pdfAssistantText = "";
+let pdfAssistantFileName = "";
+
+const PDF_TEXT_LIMIT = 80000;
+
+// Configure PDF.js worker
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+// PDF file selection
+$("pdfFile")?.addEventListener("change", async event => {
+
+  const file = event.target.files?.[0];
+  const fileName = $("pdfFileName");
+  const result = $("pdfResult");
+
+  pdfAssistantText = "";
+  pdfAssistantFileName = "";
+
+  if (!file) {
+    if (fileName) fileName.textContent = "Choose a PDF document";
+    if (result) result.textContent = "Your PDF answers will appear here.";
+    return;
+  }
+
+  if (file.type !== "application/pdf" &&
+      !file.name.toLowerCase().endsWith(".pdf")) {
+    fileName.textContent = "Please select a valid PDF file.";
+    return;
+  }
+
+  if (!window.pdfjsLib) {
+    result.textContent =
+      "PDF reader library could not load. Please refresh the page.";
+    return;
+  }
+
+  fileName.textContent = "Selected: " + file.name;
+  result.textContent = "📄 Reading your PDF. Please wait...";
+
+  try {
+
+    const buffer = await file.arrayBuffer();
+
+    const pdf = await pdfjsLib.getDocument({
+      data: new Uint8Array(buffer)
+    }).promise;
+
+    let extractedText = "";
+    let reachedLimit = false;
+
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+
+      const page = await pdf.getPage(pageNumber);
+      const content = await page.getTextContent();
+
+      const pageText = content.items
+        .map(item => item.str || "")
+        .join(" ");
+
+      const remaining = PDF_TEXT_LIMIT - extractedText.length;
+
+      if (remaining <= 0) {
+        reachedLimit = true;
+        break;
+      }
+
+      extractedText +=
+        "\n\nPAGE " + pageNumber + "\n" +
+        pageText.slice(0, remaining);
+
+      if (pageText.length > remaining) {
+        reachedLimit = true;
+        break;
+      }
+    }
+
+    extractedText = extractedText.trim();
+
+    if (!extractedText) {
+      throw new Error(
+        "No readable text found. This may be a scanned PDF."
+      );
+    }
+
+    pdfAssistantText = extractedText;
+    pdfAssistantFileName = file.name;
+
+    result.textContent =
+      "✓ PDF loaded successfully!\n" +
+      "File: " + file.name + "\n" +
+      "Pages: " + pdf.numPages + "\n" +
+      "Extracted characters: " + pdfAssistantText.length +
+      (reachedLimit
+        ? "\nNote: Only the first 80,000 characters were extracted."
+        : "") +
+      "\n\nNow enter your question below.";
+
+  } catch (error) {
+
+    console.error("PDF READING ERROR:", error);
+
+    pdfAssistantText = "";
+    pdfAssistantFileName = "";
+
+    result.textContent =
+      "PDF reading failed: " + error.message;
+
+  }
+
+});
+
+// Ask AI about PDF
+$("pdfAskBtn")?.addEventListener("click", async () => {
+
+  const question = $("pdfQuestion")?.value.trim();
+  const result = $("pdfResult");
+  const button = $("pdfAskBtn");
+
+  if (!pdfAssistantText) {
+    result.textContent = "Please upload a readable PDF first.";
+    return;
+  }
+
+  if (!question) {
+    result.textContent = "Please enter your question about the PDF.";
+    $("pdfQuestion")?.focus();
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Thinking...";
+
+  result.textContent =
+    "✨ AI WORLD is reading your PDF and preparing an answer...";
+
+  try {
+
+    const response = await fetch(API + "/api/pdf", {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+        pdfText: pdfAssistantText,
+        question: question
+      })
+
+    });
+
+    let data;
+
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error("Backend returned an invalid response.");
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "PDF request failed. HTTP " + response.status
+      );
+    }
+
+    if (!data.result) {
+      throw new Error("AI did not return an answer.");
+    }
+
+    result.replaceChildren();
+
+    const heading = document.createElement("h3");
+    heading.textContent = "✧ AI WORLD PDF Answer";
+
+    const fileInfo = document.createElement("p");
+    fileInfo.textContent = "Document: " + pdfAssistantFileName;
+
+    const answer = document.createElement("div");
+    answer.className = "pdf-ai-answer";
+    answer.innerHTML = renderMarkdown(data.result);
+
+    result.append(heading, fileInfo, answer);
+
+  } catch (error) {
+
+    console.error("PDF ASSISTANT ERROR:", error);
+
+    result.textContent =
+      "PDF Assistant Error: " + error.message;
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Ask AI About PDF ✨";
+
+  }
+
+});
+
+// =====================================
 // EVENT LISTENERS
 // =====================================
 
@@ -1073,3 +1276,4 @@ renderChatHistoryOptions();
 updateNewChatVisibility();
 
 console.log("AI WORLD frontend loaded successfully.");
+console.log("AI WORLD PDF Assistant loaded successfully.");
