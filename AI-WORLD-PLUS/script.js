@@ -1,4 +1,3 @@
-
 const API = "https://ai-world-plus-backend.onrender.com";
 
 const IMAGE_API =
@@ -201,6 +200,7 @@ function createNewChat(savePrevious = true) {
   updateNewChatVisibility();
 
   const prompt = $("prompt");
+
   if (prompt) {
     prompt.value = "";
     prompt.placeholder = toolData.chat.placeholder;
@@ -337,6 +337,7 @@ function renderMarkdown(value) {
             .slice(1, -1)
             .map(cell => cell.trim())
         );
+
         index++;
       }
 
@@ -436,8 +437,10 @@ function renderChat() {
 
   if (chatHistory.length === 0) {
     const welcome = document.createElement("p");
+
     welcome.textContent =
       "✧ Hello! I'm AI WORLD. Start a new conversation by asking me anything.";
+
     welcome.style.opacity = "0.75";
     container.appendChild(welcome);
   }
@@ -453,6 +456,7 @@ function renderChat() {
 
     const role = document.createElement("div");
     role.className = "ai-chat-role";
+
     role.textContent =
       message.role === "user" ? "YOU" : "✧ AI WORLD";
 
@@ -620,9 +624,24 @@ function showCodeResult(text) {
 // =====================================
 
 function chooseTool(key) {
+
+  // PDF ASSISTANT CARD
+  if (key === "pdf") {
+    const pdfSection = $("ai-pdf-assistant");
+
+    if (pdfSection) {
+      pdfSection.scrollIntoView({
+        behavior: "smooth"
+      });
+    }
+
+    return;
+  }
+
   if (!toolData[key]) return;
 
   active = key;
+
   const data = toolData[key];
 
   $("workspace-title").textContent = data.title;
@@ -1273,6 +1292,7 @@ $("pdfAskBtn")?.addEventListener("click", async () => {
     button.textContent = "Ask AI About PDF ✨";
   }
 });
+
 // =====================================
 // EVENT LISTENERS
 // =====================================
