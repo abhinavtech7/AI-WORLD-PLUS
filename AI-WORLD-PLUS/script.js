@@ -1015,7 +1015,7 @@ Remember: Create a storyboard, not an actual MP4 video.
 }
 
 // =====================================
-// AI PDF ASSISTANT - NEW FEATURE
+// AI PDF ASSISTANT - OCR ENABLED
 // =====================================
 
 let pdfAssistantText = "";
@@ -1029,9 +1029,32 @@ if (window.pdfjsLib) {
     "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 }
 
+// Render scanned PDF page and read it using OCR
+async function extractScannedPDF(pdf, pageNumber, worker) {
+  const page = await pdf.getPage(pageNumber);
+
+  const viewport = page.getViewport({ scale: 1.7 });
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+
+  canvas.width = Math.ceil(viewport.width);
+  canvas.height = Math.ceil(viewport.height);
+
+  await page.render({
+    canvasContext: context,
+    viewport
+  }).promise;
+
+  const ocrResult = await worker.recognize(canvas);
+
+  canvas.width = 0;
+  canvas.height = 0;
+
+  return ocrResult.data.text || "";
+}
+
 // PDF file selection
 $("pdfFile")?.addEventListener("change", async event => {
-
   const file = event.target.files?.[0];
   const fileName = $("pdfFileName");
   const result = $("pdfResult");
@@ -1039,29 +1062,33 @@ $("pdfFile")?.addEventListener("change", async event => {
   pdfAssistantText = "";
   pdfAssistantFileName = "";
 
-  if (!file) {
-    if (fileName) fileName.textContent = "Choose a PDF document";
-    if (result) result.textContent = "Your PDF answers will appear here.";
-    return;
-  }
+  if (!file) return;
 
-  if (file.type !== "application/pdf" &&
-      !file.name.toLowerCase().endsWith(".pdf")) {
-    fileName.textContent = "Please select a valid PDF file.";
+  if (
+    file.type !== "application/pdf" &&
+    !file.name.toLowerCase().endsWith(".pdf")
+  ) {
+    result.textContent = "Please select a valid PDF file.";
     return;
   }
 
   if (!window.pdfjsLib) {
+    result.textContent = "PDF.js library could not load.";
+    return;
+  }
+
+  if (!window.Tesseract) {
     result.textContent =
-      "PDF reader library could not load. Please refresh the page.";
+      "OCR library could not load. Please refresh the page.";
     return;
   }
 
   fileName.textContent = "Selected: " + file.name;
-  result.textContent = "📄 Reading your PDF. Please wait...";
+  result.textContent = "📄 Opening your PDF...";
+
+  let worker = null;
 
   try {
-
     const buffer = await file.arrayBuffer();
 
     const pdf = await pdfjsLib.getDocument({
@@ -1071,16 +1098,43 @@ $("pdfFile")?.addEventListener("change", async event => {
     let extractedText = "";
     let reachedLimit = false;
 
-    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+    for (
+      let pageNumber = 1;
+      pageNumber <= pdf.numPages;
+      pageNumber++
+    ) {
+      result.textContent =
+        "📖 Reading page " + pageNumber +
+        " of " + pdf.numPages + "...";
 
       const page = await pdf.getPage(pageNumber);
       const content = await page.getTextContent();
 
-      const pageText = content.items
+      let pageText = content.items
         .map(item => item.str || "")
-        .join(" ");
+        .join(" ")
+        .trim();
 
-      const remaining = PDF_TEXT_LIMIT - extractedText.length;
+      // Use OCR for scanned pages
+      if (pageText.length < 40) {
+        result.textContent =
+          "🔍 Scanning page " + pageNumber + " with OCR...";
+
+        if (!worker) {
+          worker = await Tesseract.createWorker("eng");
+        }
+
+        pageText = await extractScannedPDF(
+          pdf,
+          pageNumber,
+          worker
+        );
+
+        pageText = pageText.trim();
+      }
+
+      const remaining =
+        PDF_TEXT_LIMIT - extractedText.length;
 
       if (remaining <= 0) {
         reachedLimit = true;
@@ -1101,7 +1155,7 @@ $("pdfFile")?.addEventListener("change", async event => {
 
     if (!extractedText) {
       throw new Error(
-        "No readable text found. This may be a scanned PDF."
+        "No readable text found in this PDF, even after OCR."
       );
     }
 
@@ -1112,14 +1166,14 @@ $("pdfFile")?.addEventListener("change", async event => {
       "✓ PDF loaded successfully!\n" +
       "File: " + file.name + "\n" +
       "Pages: " + pdf.numPages + "\n" +
-      "Extracted characters: " + pdfAssistantText.length +
+      "Extracted characters: " +
+      pdfAssistantText.length +
       (reachedLimit
-        ? "\nNote: Only the first 80,000 characters were extracted."
+        ? "\nOnly the first 80,000 characters were extracted."
         : "") +
-      "\n\nNow enter your question below.";
+      "\n\nYou can now ask questions about your PDF.";
 
   } catch (error) {
-
     console.error("PDF READING ERROR:", error);
 
     pdfAssistantText = "";
@@ -1128,24 +1182,28 @@ $("pdfFile")?.addEventListener("change", async event => {
     result.textContent =
       "PDF reading failed: " + error.message;
 
+  } finally {
+    if (worker) {
+      await worker.terminate();
+    }
   }
-
 });
 
 // Ask AI about PDF
 $("pdfAskBtn")?.addEventListener("click", async () => {
-
   const question = $("pdfQuestion")?.value.trim();
   const result = $("pdfResult");
   const button = $("pdfAskBtn");
 
   if (!pdfAssistantText) {
-    result.textContent = "Please upload a readable PDF first.";
+    result.textContent =
+      "Please upload and read a PDF first.";
     return;
   }
 
   if (!question) {
-    result.textContent = "Please enter your question about the PDF.";
+    result.textContent =
+      "Please enter your question about the PDF.";
     $("pdfQuestion")?.focus();
     return;
   }
@@ -1154,22 +1212,18 @@ $("pdfAskBtn")?.addEventListener("click", async () => {
   button.textContent = "Thinking...";
 
   result.textContent =
-    "✨ AI WORLD is reading your PDF and preparing an answer...";
+    "✨ AI WORLD is preparing your answer...";
 
   try {
-
     const response = await fetch(API + "/api/pdf", {
       method: "POST",
-
       headers: {
         "Content-Type": "application/json"
       },
-
       body: JSON.stringify({
         pdfText: pdfAssistantText,
         question: question
       })
-
     });
 
     let data;
@@ -1177,12 +1231,15 @@ $("pdfAskBtn")?.addEventListener("click", async () => {
     try {
       data = await response.json();
     } catch {
-      throw new Error("Backend returned an invalid response.");
+      throw new Error(
+        "Backend returned an invalid response."
+      );
     }
 
     if (!response.ok) {
       throw new Error(
-        data.error || "PDF request failed. HTTP " + response.status
+        data.error ||
+        "PDF request failed. HTTP " + response.status
       );
     }
 
@@ -1196,7 +1253,8 @@ $("pdfAskBtn")?.addEventListener("click", async () => {
     heading.textContent = "✧ AI WORLD PDF Answer";
 
     const fileInfo = document.createElement("p");
-    fileInfo.textContent = "Document: " + pdfAssistantFileName;
+    fileInfo.textContent =
+      "Document: " + pdfAssistantFileName;
 
     const answer = document.createElement("div");
     answer.className = "pdf-ai-answer";
@@ -1205,21 +1263,16 @@ $("pdfAskBtn")?.addEventListener("click", async () => {
     result.append(heading, fileInfo, answer);
 
   } catch (error) {
-
     console.error("PDF ASSISTANT ERROR:", error);
 
     result.textContent =
       "PDF Assistant Error: " + error.message;
 
   } finally {
-
     button.disabled = false;
     button.textContent = "Ask AI About PDF ✨";
-
   }
-
 });
-
 // =====================================
 // EVENT LISTENERS
 // =====================================
